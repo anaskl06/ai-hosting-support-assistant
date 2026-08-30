@@ -1,0 +1,6 @@
+.env              → secrets/configuration
+venv/             → environnement Python
+backend/venv/     → venv actuel
+__pycache__/      → fichiers temporaires Python
+*.pyc             → fichiers compilés Python
+*.db              → bases SQLite

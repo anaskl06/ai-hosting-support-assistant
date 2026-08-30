@@ -1,0 +1,440 @@
+{
+  "name": "Support-Client",
+  "nodes": [
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "87a845b0-3a7f-4171-b717-146b78aa6d68",
+              "name": "message",
+              "value": "={{ $json.body.message }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        96,
+        -64
+      ],
+      "id": "7a4c9fb9-2cb5-4219-a3d3-910bf7937142",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "589878574217-c7jrmt6bdpj9gtej2f6r6go2l43t463d.apps.googleusercontent.com"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n  {\n    \"model\": \"openai/gpt-oss-120b\",\n    \"messages\": [\n      {\n        \"role\": \"system\",\n        \"content\": \"Tu es un assistant de support client pour un service d'hebergement web. Utilise l'historique de conversation pour comprendre le contexte. Reponds uniquement avec un objet JSON contenant exactement 3 champs: reponse, categorie, priorite. categorie: panne technique, facturation ou question_generale. priorite: haute, moyenne ou basse. N'inclus aucun texte en dehors de cet objet JSON.\"\n      },\n      {\n        \"role\": \"user\",\n        \"content\": $json.conversation_context\n      }\n    ],\n    \"response_format\": {\n      \"type\": \"json_object\"\n    }\n  }\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        496,
+        -64
+      ],
+      "id": "e67162e1-9f94-439b-ba17-9c97b8f37d73",
+      "name": "HTTP Request",
+      "retryOnFail": true,
+      "executeOnce": false,
+      "alwaysOutputData": false,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "S59G23wtfU1W8vaz",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "618fcf02-e1d4-4e4c-8af7-7ca4ecebffd0",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -112,
+        -64
+      ],
+      "id": "7ad489c8-ff8e-459a-ba45-c6a83d1f4c51",
+      "name": "Webhook",
+      "webhookId": "618fcf02-e1d4-4e4c-8af7-7ca4ecebffd0",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "bqWJ36xY6chFQXAw",
+          "name": "Header Auth account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1bb3b3fe-a60d-47b6-b220-481a10bb41fc",
+              "name": "reponse_ia",
+              "value": "={{ JSON.parse($json.choices[0].message.content).reponse }}",
+              "type": "string"
+            },
+            {
+              "id": "854b57c6-0640-458d-8235-3e91013d8fce",
+              "name": "categorie",
+              "value": "={{ JSON.parse($json.choices[0].message.content).categorie }}",
+              "type": "string"
+            },
+            {
+              "id": "3a25b08c-5ce9-472e-b987-2ed5229d42dc",
+              "name": "priorite",
+              "value": "={{ JSON.parse($json.choices[0].message.content).priorite }}",
+              "type": "string"
+            },
+            {
+              "id": "39f0a108-9b43-45b2-ada6-55164cf9f0fa",
+              "name": "message",
+              "value": "={{ $('Edit Fields').item.json.message }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        672,
+        -64
+      ],
+      "id": "11cef5ae-5e23-4cc5-b33b-f7e1032733c7",
+      "name": "Edit Fields1",
+      "alwaysOutputData": false,
+      "executeOnce": false,
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:5000/add_ticket",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "message",
+              "value": "={{ $('Edit Fields1').item.json.message }}"
+            },
+            {
+              "name": "reponse_ia",
+              "value": "={{ $('Edit Fields1').item.json.reponse_ia }}"
+            },
+            {
+              "name": "categorie",
+              "value": "={{ $('Edit Fields1').item.json.categorie }}"
+            },
+            {
+              "name": "priorite",
+              "value": "={{ $('Edit Fields1').item.json.priorite }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1168,
+        -64
+      ],
+      "id": "766b9cf8-ac00-42ae-ac84-c6bfc300cfe7",
+      "name": "HTTP Request1",
+      "retryOnFail": false,
+      "executeOnce": false,
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ {\n  \"reponse\": $('Edit Fields1').item.json.reponse_ia,\n  \"categorie\": $('Edit Fields1').item.json.categorie,\n  \"priorite\": $('Edit Fields1').item.json.priorite,\n  \"ticket_id\": $json.ticket_id\n} }}",
+        "options": {
+          "responseHeaders": {
+            "entries": []
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1408,
+        -64
+      ],
+      "id": "50925622-32ca-44ee-9ca3-60fa4b18ee64",
+      "name": "Respond to Webhook",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "4ce680e5-bfe7-4626-86f0-26e61d5ea33d",
+              "leftValue": "={{ $json.priorite }}",
+              "rightValue": "haute",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        848,
+        -64
+      ],
+      "id": "e02c7072-7362-4c1c-ab9b-9afdc8e6edbb",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "sendTo": "anaskarmal225@gmail.com",
+        "subject": "=🚨 Ticket priorité HAUTE — {{ $('Edit Fields1').item.json.categorie }}",
+        "message": "=Un ticket de priorité HAUTE vient d'être reçu.\n\nCatégorie : {{ $('Edit Fields1').item.json.categorie }}\n\nMessage du client : {{ $('Edit Fields1').item.json.message }}\n\nRéponse générée par l'IA : {{ $('Edit Fields1').item.json.reponse_ia\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1008,
+        -192
+      ],
+      "id": "f84a5763-fb68-44de-a8b3-156d866949a3",
+      "name": "Send a message",
+      "webhookId": "58b5c1c9-5a1f-487e-a593-33f1f0d195af",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "SBYcqiK2X10BVttE",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3a1afa21-46f5-4016-af3e-24f2af3f0008",
+              "name": "conversation_context",
+              "value": "={{ \"Historique : \" + ($json.body.history && $json.body.history.length ? JSON.stringify($json.body.history) : \"Aucun historique\") + \"\\n\\nMessage actuel : \" + $json.message }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        304,
+        -64
+      ],
+      "id": "5487f812-df84-47ee-9f73-55c48e287c07",
+      "name": "Edit Fields2"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "notify-client",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        320,
+        -304
+      ],
+      "id": "ab813ff6-10b4-4743-9bcd-b7e10dd58802",
+      "name": "Webhook1",
+      "webhookId": "51bbdd1e-9d0f-40a3-8b71-761f10ba183b"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.body.email }}",
+        "subject": "=Mise à jour de votre ticket #{{ $json.body.ticket_id }}",
+        "message": "=Bonjour,  Nous vous informons que votre ticket de support #{{ $json.body.ticket_id }} a été traité et marqué comme résolu par notre équipe.  Merci de votre confiance !",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        528,
+        -304
+      ],
+      "id": "e5417ad6-fddf-4708-899a-6004aa7e3db0",
+      "name": "Send a message1",
+      "webhookId": "82ad860f-4df6-4733-801d-901066255c96",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "SBYcqiK2X10BVttE",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields2": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook1": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false,
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "5qqJsC9s0YWiQ4QE",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "b3db0ca8-ba32-49b7-b443-51211fa04418",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "769fbc866bf58ab571ddb3dcb77e0e0a376e0b520470f8842e4f49bc54777667"
+  },
+  "nodeGroups": [],
+  "id": "7rN7AraCcuvwiZdh",
+  "tags": []
+}
